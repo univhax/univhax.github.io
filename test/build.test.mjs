@@ -16,13 +16,21 @@ import { fileURLToPath } from "node:url";
 import { build, normalizeBase } from "../scripts/build.mjs";
 
 const project = fileURLToPath(new URL("../", import.meta.url));
-async function fixture(t) {
+async function fixture(t, { publishedContent = false } = {}) {
   const source = await mkdtemp(path.join(os.tmpdir(), "campus-notes-test-"));
   t.after(() => rm(source, { recursive: true, force: true }));
   for (const item of ["content", "public", "site.config.json"])
     await cp(path.join(project, item), path.join(source, item), {
       recursive: true,
     });
+  // Keep generator fixtures independent from the site's published articles.
+  if (!publishedContent) {
+    const fixturePosts = path.join(source, "content/posts");
+    await rm(fixturePosts, { recursive: true });
+    await mkdir(fixturePosts);
+    await writeFile(path.join(fixturePosts, "course-planning.md"), note());
+    await writeFile(path.join(fixturePosts, "library-first-visit.md"), note());
+  }
   return source;
 }
 async function files(directory) {
@@ -46,7 +54,7 @@ test("all internal links, assets, and heading fragments resolve in the built sit
     source,
     destination: path.join(source, "dist"),
   });
-  assert.equal(posts.length, 5);
+  assert.equal(posts.length, 2);
   assert.equal(pages.length, 1);
   for (const file of (await files(outputPath)).filter((file) =>
     file.endsWith(".html"),
@@ -109,7 +117,7 @@ test("adding a Markdown note and nested standalone page creates their routes and
     source,
     destination: path.join(source, "dist"),
   });
-  assert.equal(posts.length, 6);
+  assert.equal(posts.length, 3);
   assert.equal(pages.length, 2);
   const home = await readFile(path.join(outputPath, "index.html"), "utf8");
   assert.match(home, /href="\/notes\/library\/new-note\/"/);
@@ -252,4 +260,75 @@ test("empty site builds with no blank featured link or broken article routes", a
   const html = await readFile(path.join(outputPath, "index.html"), "utf8");
   assert.match(html, /まだノートはありません/);
   assert.doesNotMatch(html, /href="undefined"|class="featured"/);
+});
+
+test("copyable prompts preserve text safely and do not inflate reading time", async (t) => {
+  const source = await fixture(t);
+  const prompt =
+    "# Instructions\n\n</code><script>alert(1)</script>\n" +
+    "Long instruction.\n".repeat(500);
+  await writeFile(
+    path.join(source, "content/posts/prompt.md"),
+    note("", "## コピー用プロンプト\n\n```prompt\n" + prompt + "```\n"),
+  );
+  const { posts, outputPath } = await build({
+    source,
+    destination: path.join(source, "dist"),
+  });
+  const post = posts.find((post) => post.path === "/notes/prompt/");
+  assert.equal(post.minutes, 1);
+  const html = await readFile(
+    path.join(outputPath, "notes/prompt/index.html"),
+    "utf8",
+  );
+  assert.match(html, /data-copy-prompt hidden/);
+  assert.match(html, /<details><summary>プロンプト全文をひらく<\/summary>/);
+  assert.match(html, /&lt;\/code&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>alert\(1\)/);
+  assert.equal((html.match(/Long instruction\./g) || []).length, 500);
+});
+
+test("the published beginner guide includes its complete prompt and four local images without old examples", async (t) => {
+  const source = await fixture(t, { publishedContent: true });
+  const { posts, outputPath } = await build({
+    source,
+    destination: path.join(source, "dist"),
+  });
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].sample, false);
+  assert.equal(posts[0].path, "/notes/academic-express-3-chatgpt/");
+  const article = await readFile(
+    path.join(outputPath, "notes/academic-express-3-chatgpt/index.html"),
+    "utf8",
+  );
+  const images = [...article.matchAll(/<img[^>]+src="([^"]+)"/g)];
+  assert.equal(images.length, 4);
+  for (const [, image] of images)
+    assert.ok((await stat(path.join(outputPath, image))).isFile());
+  for (const task of [
+    "Vocabulary Bank",
+    "Grammar Bank",
+    "Reading",
+    "Long Dialogue / Monologue",
+    "ディクタン",
+    "リスタン",
+  ])
+    assert.ok(article.includes(task));
+  assert.ok(article.includes("## 6. 完了確認と最終報告"));
+  assert.ok(article.includes("アカウントがなければ"));
+  assert.ok(article.includes("Computer Use"));
+  assert.ok(article.includes("プロンプトをコピー"));
+  const home = await readFile(path.join(outputPath, "index.html"), "utf8");
+  assert.doesNotMatch(
+    home,
+    /notes\/(?:course-planning|library-first-visit|report-checklist|student-portal|study-routine)\//,
+  );
+  for (const oldSlug of [
+    "course-planning",
+    "library-first-visit",
+    "report-checklist",
+    "student-portal",
+    "study-routine",
+  ])
+    await assert.rejects(stat(path.join(outputPath, "notes", oldSlug)));
 });

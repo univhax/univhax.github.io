@@ -1,4 +1,25 @@
 (() => {
+  for (const button of document.querySelectorAll("[data-copy-prompt]")) {
+    const card = button.closest(".prompt-card");
+    const status = card.querySelector("[data-copy-status]");
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(
+          card.querySelector(".prompt-code code").textContent,
+        );
+        status.textContent =
+          "コピーしました。ChatGPTの入力欄に貼り付けてください。";
+      } catch {
+        card.querySelector("details").open = true;
+        status.textContent =
+          "コピーできませんでした。下の全文を選択してコピーしてください。";
+      }
+    });
+  }
+})();
+
+(() => {
   const form = document.querySelector("[data-search-form]");
   if (!form) return;
   const input = document.querySelector("[data-search-input]");

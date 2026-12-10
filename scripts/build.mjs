@@ -66,6 +66,12 @@ export async function build({
     linkify: true,
     typographer: true,
   });
+  const defaultFence = markdown.renderer.rules.fence;
+  markdown.renderer.rules.fence = (tokens, idx, options, env, self) => {
+    if (tokens[idx].info.trim() !== "prompt")
+      return defaultFence(tokens, idx, options, env, self);
+    return `<section class="prompt-card" aria-label="コピー用プロンプト"><div class="prompt-toolbar"><span>そのまま使えるプロンプト</span><button type="button" class="prompt-copy" data-copy-prompt hidden>プロンプトをコピー</button></div><p class="prompt-status" role="status" aria-live="polite" data-copy-status></p><details><summary>プロンプト全文をひらく</summary><pre class="prompt-code" tabindex="0"><code>${e(tokens[idx].content)}</code></pre></details><p class="prompt-fallback">コピーできない場合は、全文をひらいて選択・コピーしてください。</p></section>`;
+  };
   const defaultLink =
     markdown.renderer.rules.link_open ||
     ((tokens, idx, options, env, self) =>
@@ -144,6 +150,13 @@ export async function build({
         return self.renderToken(tokens, idx, options);
       };
       const body = markdown.render(match[2]);
+      const readingText = markdown
+        .parse(match[2], {})
+        .filter(
+          (token) => token.type !== "fence" || token.info.trim() !== "prompt",
+        )
+        .map((token) => token.content)
+        .join("");
       const slug = file.slice(0, -3);
       documents.push({
         title: data.title,
@@ -156,7 +169,7 @@ export async function build({
         body,
         headings,
         search: `${data.title} ${data.description} ${match[2]}`,
-        minutes: Math.max(1, Math.ceil(match[2].length / 500)),
+        minutes: Math.max(1, Math.ceil(readingText.length / 500)),
         path: kind === "posts" ? `/notes/${slug}/` : `/${slug}/`,
       });
     }
