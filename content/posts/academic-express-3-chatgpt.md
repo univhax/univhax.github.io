@@ -1,46 +1,18 @@
 ---
-title: "Academic Express 3をラクに終わらせる裏技｜ChatGPTの導入から解説"
-description: "ChatGPTを初めて使う人向けに、アプリのインストール、Chrome連携、課題操作の依頼までを画像付きで紹介。コピー用プロンプトもまとめました。"
+title: "Academic Express 3をラクに終わらせる裏技｜ChatGPT活用ガイド"
+description: "ChatGPTでAcademic Express 3の課題操作を依頼する手順を画像付きで紹介。コピー用プロンプトと、最後に確認するポイントをまとめました。"
 date: "2026-12-10"
 category: "学びと履修"
 pinned: true
 ---
 
-Academic Express 3の課題操作を、ChatGPTにまとめて依頼する方法です。**アプリを入れるところから**、順番に進めればOK。最後に、すぐ使えるプロンプトを載せています。
+> **ChatGPTのインストール・Chrome連携がまだの方へ**
+>
+> 先に[ChatGPTのインストールとChrome連携・初期設定ガイド](/chatgpt-chrome-setup/)を済ませてから、このページに戻ってください。
 
-## ① ChatGPTを入れて、新しいWorkチャットを開く
+Academic Express 3の課題操作を、ChatGPTにまとめて依頼する方法です。ログインから操作の依頼、最後の完了確認までを順に紹介します。すぐ使えるプロンプトも載せています。
 
-1. [ChatGPTの公式ダウンロードページ](https://chatgpt.com/download/)を開き、使っているパソコン用のアプリをダウンロードします。
-2. ダウンロードしたファイルを開き、画面の案内に沿ってインストールします。
-3. アプリを起動します。アカウントがなければ画面の案内から作成し、ChatGPTにログインします。
-4. 新しいチャットを開き、**ChatGPT → Work**を選びます。通常の「Chat」ではなく「Work」に切り替えるのがポイントです。
-
-![公式ページからアプリを入れ、サインイン後、新しいチャットでWorkを選ぶ流れ](/assets/academic-express/01-install-work.svg)
-
-*図は操作イメージです。実際のボタン名・配置はアプリのバージョンによって異なります。*
-
-**Workが表示されないとき：** アプリを更新し、[公式のプラン案内](https://chatgpt.com/download/)で利用対象を確認してください。WorkはPlus・Pro・Business・Enterpriseの対応プランで提供されています。契約が必要な場合は、料金と内容を自分で確認してから進めます。
-
-操作方法の公式案内：[ChatGPTのはじめ方](https://learn.chatgpt.com/docs/quickstart)
-
-## ② 初回だけ、Chrome連携を設定する
-
-Chromeがまだ入っていなければ、[Googleの公式サイト](https://www.google.com/chrome/)からインストールします。
-
-1. ChatGPTアプリの**設定 → Computer Use**を開きます。
-2. **Google Chrome**を選びます。プラグインの案内が出たら、その案内に従って追加します。
-3. Chromeの横の**Install**から拡張機能のページを開き、ChatGPTの拡張機能を追加します。表示される権限を確認してください。
-4. ChatGPTの設定に戻り、Chromeが**Manage**と表示されることを確認します。Chromeを選ぶスイッチもオンにします。
-
-![ChatGPTの設定でComputer Useを開き、Chrome拡張機能を追加してManage表示を確認する流れ](/assets/academic-express/02-connect-chrome.svg)
-
-*図は設定の流れを示すイメージです。*
-
-**拡張機能を入れたChromeのプロフィールを、そのまま次のログインにも使ってください。** 別のプロフィールでは連携できないことがあります。
-
-操作方法の公式案内：[ブラウザ拡張機能の設定](https://learn.chatgpt.com/docs/chrome-extension)
-
-## ③ Academic Express 3にログインする
+## ① Academic Express 3にログインする
 
 1. Chromeで[Academic Express 3のログインページ](https://agu.supereigo.com/student/main/login/)を開きます。
 2. 大学から案内されたID・パスワードで、自分でログインします。パスワードをChatGPTのチャットに貼る必要はありません。
@@ -51,9 +23,9 @@ Chromeがまだ入っていなければ、[Googleの公式サイト](https://www
 
 *図は操作イメージです。実際のログイン画面や課題画面を撮影したものではありません。*
 
-## ④ プロンプトを貼って、操作を依頼する
+## ② プロンプトを貼って、操作を依頼する
 
-1. ①で開いた**Workのチャット**に戻ります。
+1. ChatGPTアプリで、新しい**Workのチャット**を開きます。
 2. 入力欄で **@** を入力し、候補から **Chrome** を選びます。
 3. 下の[コピー用プロンプト](#コピー用プロンプト)で「プロンプトをコピー」を押し、入力欄に貼り付けて送信します。
 4. サイトの操作許可を求められたら、対象が **agu.supereigo.com** であることを確認して許可します。
@@ -63,7 +35,7 @@ Chromeがまだ入っていなければ、[Googleの公式サイト](https://www
 
 *図の入力画面・完了確認は説明用のイメージです。課題を実行した結果ではありません。*
 
-## ⑤ 最後は課題一覧で確認する
+## ③ 最後は課題一覧で確認する
 
 ChatGPTから報告が来たら、Academic Express 3の**同じ週の課題一覧**を開き、次の6件を確認します。
 
@@ -82,8 +54,7 @@ ChatGPTから報告が来たら、Academic Express 3の**同じ週の課題一�
 
 | 状況 | 確認するところ |
 | --- | --- |
-| Workが見つからない | アプリの更新、ログイン中のアカウント、対応プランを確認 |
-| @Chromeが候補に出ない | 設定のChrome連携・スイッチと、拡張機能を入れたプロフィールを確認 |
+| Workや@Chromeが見つからない | [初期設定ガイド](/chatgpt-chrome-setup/)で設定を確認 |
 | ログイン画面で止まる | 自分でログインを済ませ、同じチャットで再開を依頼 |
 | 対象の課題が見つからない | 配信名・期限、グループ配信・シングル配信を確認 |
 | 処理が途中で止まる | 未完了の課題名を伝え、その続きから進めるよう依頼 |
