@@ -1,6 +1,9 @@
 ---
 title: "ChatGPTのインストールとChrome連携・初期設定ガイド"
 description: "ChatGPTを初めて使う人向けに、アプリの導入・ログイン・Workモードの選択から、Chrome拡張機能の設定と接続確認までを説明します。"
+date: "2026-12-11"
+category: "手続きと準備"
+permalink: "/chatgpt-chrome-setup/"
 ---
 
 ChatGPTアプリを初めて導入する人のための設定ガイドです。**インストール → ログイン → Chrome連携 → 接続確認**の順に進めます。

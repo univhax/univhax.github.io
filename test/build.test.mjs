@@ -33,7 +33,10 @@ async function fixture(t, { publishedContent = false } = {}) {
     const fixturePages = path.join(source, "content/pages");
     await rm(fixturePages, { recursive: true });
     await mkdir(fixturePages);
-    await writeFile(path.join(fixturePages, "about.md"), '---\ntitle: このサイトについて\ndescription: テスト用の案内\nnavigation: true\n---\n案内');
+    await writeFile(
+      path.join(fixturePages, "about.md"),
+      "---\ntitle: このサイトについて\ndescription: テスト用の案内\nnavigation: true\n---\n案内",
+    );
   }
   return source;
 }
@@ -239,6 +242,11 @@ test("invalid article data and route collisions fail visibly", async (t) => {
     build({ source, destination: path.join(source, "dist") }),
     /Unknown category/,
   );
+  await writeFile(filename, note('permalink: "/../outside/"'));
+  await assert.rejects(
+    build({ source, destination: path.join(source, "dist") }),
+    /permalink must be a safe URL path/,
+  );
   await rm(filename);
   await mkdir(path.join(source, "content/pages/notes"), { recursive: true });
   await writeFile(
@@ -298,10 +306,17 @@ test("the setup guide is separate and linked before the Academic Express instruc
     source,
     destination: path.join(source, "dist"),
   });
-  assert.equal(posts.length, 1);
-  assert.equal(pages.length, 2);
-  assert.equal(posts[0].sample, false);
-  assert.equal(posts[0].path, "/notes/academic-express-3-chatgpt/");
+  assert.equal(posts.length, 2);
+  assert.equal(pages.length, 1);
+  assert.equal(
+    posts.find((post) => post.path === "/notes/academic-express-3-chatgpt/")
+      .sample,
+    false,
+  );
+  assert.equal(
+    posts.find((post) => post.path === "/chatgpt-chrome-setup/").category,
+    "手続きと準備",
+  );
   const article = await readFile(
     path.join(outputPath, "notes/academic-express-3-chatgpt/index.html"),
     "utf8",
@@ -320,19 +335,32 @@ test("the setup guide is separate and linked before the Academic Express instruc
   ])
     assert.ok(article.includes(task));
   assert.ok(article.includes("## 6. 完了確認と最終報告"));
-  assert.doesNotMatch(article, /アカウントがなければ|Computer Use|01-install-work|02-connect-chrome/);
+  const articleBody = article.slice(
+    article.indexOf('<div class="prose">'),
+    article.indexOf('<div class="article-end">'),
+  );
+  assert.doesNotMatch(
+    articleBody,
+    /アカウントがなければ|Computer Use|01-install-work|02-connect-chrome/,
+  );
   const guideLink = 'href="/chatgpt-chrome-setup/"';
   assert.ok(article.includes(guideLink));
-  assert.ok(article.indexOf(guideLink) < article.indexOf('<h2'));
-  const setup = await readFile(path.join(outputPath, 'chatgpt-chrome-setup/index.html'), 'utf8');
+  assert.ok(article.indexOf(guideLink) < article.indexOf("<h2"));
+  const setup = await readFile(
+    path.join(outputPath, "chatgpt-chrome-setup/index.html"),
+    "utf8",
+  );
   assert.ok(setup.includes("アカウントがなければ"));
   assert.ok(setup.includes("Computer Use"));
   assert.ok(setup.includes('href="/notes/academic-express-3-chatgpt/"'));
   const setupImages = [...setup.matchAll(/<img[^>]+src="([^"]+)"/g)];
   assert.equal(setupImages.length, 2);
-  for (const [, image] of setupImages) assert.ok((await stat(path.join(outputPath, image))).isFile());
+  for (const [, image] of setupImages)
+    assert.ok((await stat(path.join(outputPath, image))).isFile());
   assert.ok(article.includes("プロンプトをコピー"));
   const home = await readFile(path.join(outputPath, "index.html"), "utf8");
+  assert.match(home, /data-category="手続きと準備"/);
+  assert.match(home, /href="\/chatgpt-chrome-setup\/"/);
   assert.doesNotMatch(
     home,
     /notes\/(?:course-planning|library-first-visit|report-checklist|student-portal|study-routine)\//,

@@ -110,6 +110,14 @@ export async function build({
         throw new Error(`draft must be true or false: ${file}`);
       if (data.draft === true) continue;
       if (
+        data.permalink !== undefined &&
+        (typeof data.permalink !== "string" ||
+          !/^\/(?:[a-z0-9][a-z0-9-]*\/)+$/.test(data.permalink))
+      )
+        throw new Error(
+          `permalink must be a safe URL path ending with /: ${file}`,
+        );
+      if (
         typeof data.title !== "string" ||
         !data.title.trim() ||
         typeof data.description !== "string" ||
@@ -170,7 +178,9 @@ export async function build({
         headings,
         search: `${data.title} ${data.description} ${match[2]}`,
         minutes: Math.max(1, Math.ceil(readingText.length / 500)),
-        path: kind === "posts" ? `/notes/${slug}/` : `/${slug}/`,
+        path:
+          data.permalink ??
+          (kind === "posts" ? `/notes/${slug}/` : `/${slug}/`),
       });
     }
     return documents;
